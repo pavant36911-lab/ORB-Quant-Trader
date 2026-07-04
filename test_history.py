@@ -1,9 +1,9 @@
-from market.historical import get_nifty_history
+from market.historical import get_history
 from market.candle_utils import parse_candles
 from strategy.orb import calculate_orb
 from strategy.breakout import detect_breakout
 
-response = get_nifty_history()
+response = get_history("NSE_INDEX|Nifty 50")
 
 candles = parse_candles(response)
 
@@ -11,11 +11,9 @@ orb = calculate_orb(candles)
 
 breakout = detect_breakout(candles, orb)
 
-print("\n========== ORB ==========")
-
+print("========== ORB ==========")
 print(f"High : {orb['high']}")
 print(f"Low  : {orb['low']}")
 
 print("\n========== BREAKOUT ==========")
-
 print(breakout)
