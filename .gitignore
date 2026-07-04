@@ -13,3 +13,6 @@ __pycache__/
 
 # Environment variables
 .env
+
+# Downloaded market data
+data/instruments/
