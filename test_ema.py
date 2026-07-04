@@ -4,7 +4,11 @@ from indicators.ema import analyze_trend
 
 print("Fetching historical data...")
 
-response = get_history("NSE_INDEX|Nifty 50")
+from market.instruments import get_nifty_index
+
+instrument = get_nifty_index()
+
+response = get_history(instrument)
 
 candles = parse_candles(response)
 
