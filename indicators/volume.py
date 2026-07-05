@@ -1,3 +1,5 @@
+from evidence.classifier import EvidenceClassifier
+
 import pandas as pd
 
 
@@ -77,22 +79,18 @@ def generate_signal(candles, period=20):
         Standard QDE Evidence Provider.
     """
 
+    classifier = EvidenceClassifier()
+
     current_volume, average_volume, rvol = calculate_rvol(
         candles,
         period
     )
 
-    # Temporary thresholds
-    # Will be replaced by Evidence Classification Service
-
-    if rvol < 0.8:
-        strength = "Weak"
-
-    elif rvol < 1.2:
-        strength = "Moderate"
-
-    else:
-        strength = "Strong"
+    strength = classifier.classify_strength(
+        score=rvol,
+        weak_threshold=0.8,
+        moderate_threshold=1.2
+    )
 
     return {
         "name": "Volume",

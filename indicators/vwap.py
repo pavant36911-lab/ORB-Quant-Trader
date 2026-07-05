@@ -1,3 +1,6 @@
+from evidence.classifier import EvidenceClassifier
+
+
 # --------------------------------------------------
 # Private Helper Functions
 # --------------------------------------------------
@@ -53,6 +56,7 @@ def generate_signal(candles):
     distance = current_price - vwap
     distance_percent = (distance / vwap) * 100
 
+    # Determine Direction
     if abs(distance_percent) < 0.05:
         direction = "Neutral"
         strength = "At VWAP"
@@ -60,18 +64,24 @@ def generate_signal(candles):
     elif distance_percent > 0:
         direction = "Bullish"
 
-        if distance_percent < 0.25:
-            strength = "Moderate"
-        else:
-            strength = "Strong"
+        classifier = EvidenceClassifier()
+
+        strength = classifier.classify_strength(
+            score=distance_percent,
+            weak_threshold=0.05,
+            moderate_threshold=0.25
+        )
 
     else:
         direction = "Bearish"
 
-        if abs(distance_percent) < 0.25:
-            strength = "Moderate"
-        else:
-            strength = "Strong"
+        classifier = EvidenceClassifier()
+
+        strength = classifier.classify_strength(
+            score=abs(distance_percent),
+            weak_threshold=0.05,
+            moderate_threshold=0.25
+        )
 
     return {
         "name": "VWAP",

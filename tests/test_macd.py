@@ -30,7 +30,8 @@ print(f"MACD               : {result['values']['macd']}")
 print(f"Signal             : {result['values']['signal']}")
 print(f"Histogram          : {result['values']['histogram']}")
 
-print(f"Separation %       : {result['values']['separation_percent']}")
+print(f"Raw Strength       : {result['values']['raw_strength']}")
+print(f"ATR                : {result['values']['atr']}")
 
 print(f"Fast EMA Period    : {result['values']['fast_period']}")
 print(f"Slow EMA Period    : {result['values']['slow_period']}")

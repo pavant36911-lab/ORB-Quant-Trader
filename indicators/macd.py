@@ -1,3 +1,6 @@
+from evidence.classifier import EvidenceClassifier
+from indicators.atr import calculate_atr
+
 import pandas as pd
 
 
@@ -71,6 +74,8 @@ def generate_signal(
         Standard QDE Evidence Provider.
     """
 
+    classifier = EvidenceClassifier()
+
     macd, signal, histogram = calculate_macd(
         candles,
         fast_period,
@@ -78,11 +83,17 @@ def generate_signal(
         signal_period
     )
 
-    current_price = candles[-1]["close"]
+    atr = calculate_atr(candles)
 
-    separation_percent = (
-        abs(macd - signal) / current_price
-    ) * 100
+    # --------------------------------------------------
+    # Provider-specific normalization
+    # --------------------------------------------------
+
+    raw_strength = abs(histogram) / atr
+
+    # --------------------------------------------------
+    # Direction
+    # --------------------------------------------------
 
     if macd > signal:
         direction = "Bullish"
@@ -91,12 +102,15 @@ def generate_signal(
     else:
         direction = "Neutral"
 
-    if separation_percent < 0.02:
-        strength = "Weak"
-    elif separation_percent < 0.08:
-        strength = "Moderate"
-    else:
-        strength = "Strong"
+    # --------------------------------------------------
+    # Strength
+    # --------------------------------------------------
+
+    strength = classifier.classify_strength(
+        score=raw_strength,
+        weak_threshold=0.10,
+        moderate_threshold=0.30
+    )
 
     return {
         "name": "MACD",
@@ -106,7 +120,8 @@ def generate_signal(
             "macd": macd,
             "signal": signal,
             "histogram": histogram,
-            "separation_percent": round(separation_percent, 4),
+            "raw_strength": round(raw_strength, 4),
+            "atr": atr,
             "fast_period": fast_period,
             "slow_period": slow_period,
             "signal_period": signal_period

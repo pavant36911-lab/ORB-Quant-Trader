@@ -1,3 +1,5 @@
+from evidence.classifier import EvidenceClassifier
+
 import pandas as pd
 
 
@@ -59,28 +61,19 @@ def generate_signal(candles, period=14):
         Standard QDE Evidence Provider.
     """
 
+    classifier = EvidenceClassifier()
+
     atr = calculate_atr(candles, period)
 
     current_price = candles[-1]["close"]
 
     atr_percent = (atr / current_price) * 100
 
-    # --------------------------------------------------
-    # Temporary Strength Classification
-    #
-    # NOTE:
-    # These thresholds will be replaced during the
-    # Evidence Classification Sprint.
-    # --------------------------------------------------
-
-    if atr_percent < 0.5:
-        strength = "Weak"
-
-    elif atr_percent < 1.5:
-        strength = "Moderate"
-
-    else:
-        strength = "Strong"
+    strength = classifier.classify_strength(
+        score=atr_percent,
+        weak_threshold=0.5,
+        moderate_threshold=1.5
+    )
 
     return {
         "name": "ATR",

@@ -1,3 +1,5 @@
+from evidence.classifier import EvidenceClassifier
+
 import pandas as pd
 import numpy as np
 
@@ -77,20 +79,16 @@ def calculate_adx(candles, period=14):
 def generate_signal(candles, period=14):
     """
     Generate ADX Evidence Provider.
-
-    Args:
-        candles : Parsed candle dictionaries
-        period  : ADX period
-
-    Returns:
-        Standard QDE Evidence Provider.
     """
+
+    classifier = EvidenceClassifier()
 
     adx, plus_di, minus_di = calculate_adx(
         candles,
         period
     )
 
+    # Direction
     if plus_di > minus_di:
         direction = "Bullish"
 
@@ -100,14 +98,12 @@ def generate_signal(candles, period=14):
     else:
         direction = "Neutral"
 
-    if adx < 20:
-        strength = "Weak"
-
-    elif adx < 25:
-        strength = "Moderate"
-
-    else:
-        strength = "Strong"
+    # Strength
+    strength = classifier.classify_strength(
+        score=adx,
+        weak_threshold=20,
+        moderate_threshold=25
+    )
 
     return {
         "name": "ADX",

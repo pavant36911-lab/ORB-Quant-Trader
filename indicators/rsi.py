@@ -1,3 +1,4 @@
+from evidence.classifier import EvidenceClassifier
 import pandas as pd
 
 
@@ -50,27 +51,35 @@ def generate_signal(candles, period=14):
         Standard QDE Evidence Provider.
     """
 
+    classifier = EvidenceClassifier()
+
     rsi = calculate_rsi(candles, period)
 
+    # Distance from equilibrium (50)
+    score = abs(rsi - 50)
+
+    # Direction
     if rsi >= 70:
         direction = "Bearish"
-        strength = "Strong"
 
     elif rsi >= 60:
         direction = "Bullish"
-        strength = "Moderate"
 
     elif rsi >= 40:
         direction = "Neutral"
-        strength = "Moderate"
 
     elif rsi >= 30:
         direction = "Bearish"
-        strength = "Moderate"
 
     else:
         direction = "Bullish"
-        strength = "Strong"
+
+    # Strength
+    strength = classifier.classify_strength(
+        score=score,
+        weak_threshold=5,
+        moderate_threshold=15
+    )
 
     return {
         "name": "RSI",
