@@ -1,9 +1,16 @@
+# --------------------------------------------------
+# Private Helper Functions
+# --------------------------------------------------
+
 def calculate_vwap(candles):
     """
     Calculate VWAP using historical candles.
 
     Candle Format:
     [datetime, open, high, low, close, volume]
+
+    Returns:
+        Latest VWAP value.
     """
 
     cumulative_pv = 0.0
@@ -24,7 +31,22 @@ def calculate_vwap(candles):
     if cumulative_volume == 0:
         raise ValueError("Volume cannot be zero.")
 
-    vwap = cumulative_pv / cumulative_volume
+    return cumulative_pv / cumulative_volume
+
+
+# --------------------------------------------------
+# Public API
+# --------------------------------------------------
+
+def generate_signal(candles):
+    """
+    Generate VWAP Evidence Provider signal.
+
+    Returns:
+        Standard QDE Evidence Provider output.
+    """
+
+    vwap = calculate_vwap(candles)
 
     current_price = candles[-1][4]
 

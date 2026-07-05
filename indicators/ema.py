@@ -1,6 +1,10 @@
 import pandas as pd
 
 
+# --------------------------------------------------
+# Private Helper Functions
+# --------------------------------------------------
+
 def calculate_ema(candles, period):
     """
     Calculate Exponential Moving Average (EMA).
@@ -23,12 +27,16 @@ def calculate_ema(candles, period):
     return round(df["ema"].iloc[-1], 2)
 
 
-def analyze_trend(candles):
+# --------------------------------------------------
+# Public API
+# --------------------------------------------------
+
+def generate_signal(candles):
     """
-    Analyze market trend using EMA20 and EMA50.
+    Generate EMA Evidence Provider signal.
 
     Returns:
-        Evidence Provider output following the QDE standard.
+        Standard QDE Evidence Provider output.
     """
 
     ema20 = calculate_ema(candles, 20)

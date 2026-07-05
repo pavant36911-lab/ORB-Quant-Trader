@@ -2,7 +2,7 @@ from market.historical import get_history
 from market.candle_utils import parse_candles
 from market.instruments import get_nifty_index
 
-from indicators.ema import analyze_trend
+from indicators.ema import generate_signal
 
 
 print("===== EMA TEST =====")
@@ -18,10 +18,10 @@ candles = parse_candles(response)
 
 print(f"Total Candles : {len(candles)}")
 
-# Analyze EMA
-result = analyze_trend(candles)
+# Generate EMA Signal
+result = generate_signal(candles)
 
-print("\n===== EMA RESULT =====")
+print("\n===== EMA SIGNAL =====")
 
 print(f"Direction : {result['direction']}")
 print(f"Strength  : {result['strength']}")
