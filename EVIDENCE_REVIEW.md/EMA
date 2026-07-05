@@ -1,0 +1,190 @@
+# QDE - Evidence Review
+
+---
+
+# Evidence Provider Review
+
+## Provider Name
+
+EMA (Exponential Moving Average)
+
+---
+
+## Purpose
+
+Determine the prevailing market trend by comparing
+short-term and long-term exponential moving averages.
+
+---
+
+## Market Category
+
+Trend
+
+---
+
+## Question Answered
+
+"What is the current market trend?"
+
+---
+
+## Inputs
+
+Historical OHLC candles
+
+Configurable Parameters:
+
+- EMA20
+- EMA50
+
+---
+
+## Raw Evidence Produced
+
+EMA20
+
+EMA50
+
+EMA Difference
+
+---
+
+## Direction
+
+Supported
+
+Bullish
+
+EMA20 > EMA50
+
+Bearish
+
+EMA20 < EMA50
+
+Neutral
+
+EMA20 == EMA50
+
+---
+
+## Current Strength Logic
+
+Current implementation:
+
+Difference between EMA20 and EMA50
+
+Temporary Thresholds:
+
+Weak
+
+Moderate
+
+Strong
+
+---
+
+## Mathematical Review
+
+Direction:
+
+✔ Correct
+
+Strength:
+
+Temporary implementation.
+
+Current thresholds are heuristic and should later be
+replaced by the Evidence Classification Service.
+
+---
+
+## Normalization Required
+
+Possibly
+
+EMA Difference is measured in price units.
+
+Need to investigate whether normalization by ATR,
+price percentage, or statistical distribution is more
+appropriate.
+
+Deferred to Classification Sprint.
+
+---
+
+## Cross-Instrument Compatibility
+
+Supported
+
+EMA calculation itself is instrument independent.
+
+Strength calculation requires future normalization.
+
+---
+
+## Cross-Timeframe Compatibility
+
+Supported
+
+No architectural changes required.
+
+---
+
+## Known Limitations
+
+Current strength thresholds are static.
+
+Not statistically calibrated.
+
+---
+
+## Future Improvements
+
+Evidence Score
+
+Normalization
+
+Centralized Strength Classification
+
+TradingView Validation
+
+---
+
+## Evidence Classification Notes
+
+Provider should continue producing:
+
+EMA20
+
+EMA50
+
+EMA Difference
+
+Direction
+
+Evidence Classification Service should eventually own:
+
+Weak
+
+Moderate
+
+Strong
+
+classification.
+
+---
+
+## Final Decision
+
+Status:
+
+Approved
+
+Implementation:
+
+Keep As-Is
+
+Classification:
+
+Review during Evidence Classification Sprint.

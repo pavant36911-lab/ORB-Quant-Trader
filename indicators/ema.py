@@ -1,3 +1,4 @@
+from evidence.classifier import EvidenceClassifier
 import pandas as pd
 
 
@@ -44,6 +45,7 @@ def generate_signal(candles):
 
     difference = abs(ema20 - ema50)
 
+    # Determine Direction
     if ema20 > ema50:
         direction = "Bullish"
     elif ema20 < ema50:
@@ -51,12 +53,14 @@ def generate_signal(candles):
     else:
         direction = "Neutral"
 
-    if difference < 5:
-        strength = "Weak"
-    elif difference < 20:
-        strength = "Moderate"
-    else:
-        strength = "Strong"
+    # Classify Strength
+    classifier = EvidenceClassifier()
+
+    strength = classifier.classify_strength(
+        score=difference,
+        weak_threshold=5,
+        moderate_threshold=20
+    )
 
     return {
         "name": "EMA",
