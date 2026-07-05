@@ -25,16 +25,38 @@ def calculate_ema(candles, period):
 
 def analyze_trend(candles):
     """
-    Determine market trend using EMA20 and EMA50.
+    Analyze market trend using EMA20 and EMA50.
+
+    Returns:
+        Evidence Provider output following the QDE standard.
     """
 
     ema20 = calculate_ema(candles, 20)
     ema50 = calculate_ema(candles, 50)
 
-    trend = "Bullish" if ema20 > ema50 else "Bearish"
+    difference = abs(ema20 - ema50)
+
+    if ema20 > ema50:
+        direction = "Bullish"
+    elif ema20 < ema50:
+        direction = "Bearish"
+    else:
+        direction = "Neutral"
+
+    if difference < 5:
+        strength = "Weak"
+    elif difference < 20:
+        strength = "Moderate"
+    else:
+        strength = "Strong"
 
     return {
-        "ema20": ema20,
-        "ema50": ema50,
-        "trend": trend
+        "name": "EMA",
+        "direction": direction,
+        "strength": strength,
+        "values": {
+            "ema20": ema20,
+            "ema50": ema50,
+            "difference": round(difference, 2)
+        }
     }
