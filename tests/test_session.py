@@ -15,11 +15,16 @@ test_times = [
 
 for t in test_times:
 
-    session = SessionContext(t)
+    session = SessionContext.from_time(t)
 
-    print(f"\nTime : {t}")
-
-    context = session.get_context()
-
-    for key, value in context.items():
-        print(f"{key:22}: {value}")
+    print("\n----------------------------------------")
+    print("Time                :", t)
+    print("Phase               :", session.phase.name)
+    print("Market Open         :", session.is_market_open())
+    print("Can Open Position   :", session.can_open_new_position())
+    print("Is ORB              :", session.is_orb())
+    print("Is ORB Initial      :", session.is_orb_initial())
+    print("Is ORB Final        :", session.is_orb_final())
+    print("Exit Management     :", session.is_exit_management())
+    print("Force Exit          :", session.is_force_exit())
+    print("Closed              :", session.is_closed())

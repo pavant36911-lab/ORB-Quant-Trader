@@ -1,64 +1,116 @@
+from enum import Enum, auto
 from datetime import datetime, time
+
+
+class SessionPhase(Enum):
+    """
+    Trading session phases.
+    Single source of truth for SessionContext.
+    """
+
+    PRE_MARKET = auto()
+    ORB_INITIAL = auto()
+    ORB_FINAL = auto()
+    ENTRY = auto()
+    EXIT_MANAGEMENT = auto()
+    FORCE_EXIT = auto()
+    CLOSED = auto()
 
 
 class SessionContext:
     """
-    Determines the current trading session and
-    what actions are allowed.
+    Session Context
+
+    Responsibility:
+        Determine the current trading session.
+
+    Single Source of Truth:
+        self.phase
+
+    All behaviour is derived from self.phase.
     """
 
-    def __init__(self, current_time=None):
+    def __init__(self, phase: SessionPhase):
+        self.phase = phase
+
+    @classmethod
+    def from_time(cls, current_time=None):
+        """
+        Factory method.
+
+        Creates a SessionContext based on the supplied time.
+        If no time is supplied, current system time is used.
+        """
 
         if current_time is None:
             current_time = datetime.now().time()
 
-        self.current_time = current_time
+        phase = cls._determine_phase(current_time)
 
-    def get_context(self):
+        return cls(phase)
 
-        context = {
-            "phase": None,
-            "market_open": False,
-            "observation_only": False,
-            "new_entries_allowed": False,
-            "exit_only": False,
-        }
+    @staticmethod
+    def _determine_phase(current_time):
+        """
+        Converts a clock time into a SessionPhase.
+        """
 
-        # Before Market
-        if self.current_time < time(9, 15):
-            context["phase"] = "PRE_MARKET"
+        if current_time < time(9, 15):
+            return SessionPhase.PRE_MARKET
 
-        # First 5 Minutes
-        elif self.current_time < time(9, 20):
-            context["phase"] = "ORB"
-            context["market_open"] = True
-            context["observation_only"] = True
+        elif current_time < time(9, 20):
+            return SessionPhase.ORB_INITIAL
 
-        # ORB Formation
-        elif self.current_time < time(9, 30):
-            context["phase"] = "ORB"
-            context["market_open"] = True
+        elif current_time < time(9, 30):
+            return SessionPhase.ORB_FINAL
 
-        # Entry Window
-        elif self.current_time < time(14, 0):
-            context["phase"] = "ENTRY"
-            context["market_open"] = True
-            context["new_entries_allowed"] = True
+        elif current_time < time(14, 0):
+            return SessionPhase.ENTRY
 
-        # Exit Management
-        elif self.current_time < time(14, 30):
-            context["phase"] = "EXIT"
-            context["market_open"] = True
-            context["exit_only"] = True
+        elif current_time < time(14, 30):
+            return SessionPhase.EXIT_MANAGEMENT
 
-        # No New Entries
-        elif self.current_time < time(15, 30):
-            context["phase"] = "NO_NEW_ENTRY"
-            context["market_open"] = True
-            context["exit_only"] = True
+        elif current_time < time(15, 30):
+            return SessionPhase.FORCE_EXIT
 
-        # Market Closed
-        else:
-            context["phase"] = "CLOSED"
+        return SessionPhase.CLOSED
 
-        return context
+    # -------------------------------------------------
+    # Query Methods
+    # -------------------------------------------------
+
+    def is_market_open(self):
+        return self.phase not in (
+            SessionPhase.PRE_MARKET,
+            SessionPhase.CLOSED,
+        )
+
+    def can_open_new_position(self):
+        return self.phase == SessionPhase.ENTRY
+
+    def is_orb(self):
+        return self.phase in (
+            SessionPhase.ORB_INITIAL,
+            SessionPhase.ORB_FINAL,
+        )
+
+    def is_orb_initial(self):
+        return self.phase == SessionPhase.ORB_INITIAL
+
+    def is_orb_final(self):
+        return self.phase == SessionPhase.ORB_FINAL
+
+    def is_exit_management(self):
+        return self.phase == SessionPhase.EXIT_MANAGEMENT
+
+    def is_force_exit(self):
+        return self.phase == SessionPhase.FORCE_EXIT
+
+    def is_closed(self):
+        return self.phase == SessionPhase.CLOSED
+
+    def __str__(self):
+        return self.phase.name
+
+    def __repr__(self):
+        return f"SessionContext({self.phase.name})"
