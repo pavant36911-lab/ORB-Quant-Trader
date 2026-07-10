@@ -1,20 +1,31 @@
 """
-Instrument Keys used by QDE.
+Central registry of instruments used by QDE.
 
-This module is responsible only for providing
-instrument keys used across the project.
+Responsibility:
+    Provide one canonical place for instrument keys.
+
+Not Responsible:
+    - Downloading instruments
+    - Resolving symbols
+    - API communication
 """
 
 
-def get_nifty_index():
-    """
-    Returns the instrument key for Nifty 50 Index.
-    """
-    return "NSE_INDEX|Nifty 50"
+# ============================================================
+# NSE Indices
+# ============================================================
+
+NIFTY_50 = "NSE_INDEX|Nifty 50"
+
+NIFTY_BANK = "NSE_INDEX|Nifty Bank"
+
+NIFTY_FIN_SERVICE = "NSE_INDEX|Nifty Fin Service"
+
+NIFTY_MIDCAP_SELECT = "NSE_INDEX|Nifty Midcap Select"
 
 
-def get_banknifty_index():
-    """
-    Returns the instrument key for Nifty Bank Index.
-    """
-    return "NSE_INDEX|Nifty Bank"
+# ============================================================
+# India VIX
+# ============================================================
+
+INDIA_VIX = "NSE_INDEX|India VIX"

@@ -11,7 +11,7 @@ client = upstox_client.ApiClient(configuration)
 history_api = upstox_client.HistoryV3Api(client)
 
 
-def get_history(
+def get_historical_data(
     instrument_key,
     from_date="2026-06-29",
     to_date="2026-06-29",

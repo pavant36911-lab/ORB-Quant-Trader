@@ -3,43 +3,44 @@ from market.market_snapshot import (
     DataQuality,
 )
 
+from market.collected_data import CollectedData
+
 
 class SnapshotBuilder:
     """
     Builds an immutable MarketSnapshot
-    from validated market data.
+    from collected market data.
     """
 
     def build(
         self,
-        timestamp,
-        live_price,
-        historical_candles,
-        option_chain,
-        open_interest,
-        volume,
-        pcr,
-        india_vix,
-        global_markets,
-        institutional_data,
-        macro_events,
+        collected_data: CollectedData,
         data_quality=DataQuality.COMPLETE,
-    ):
+    ) -> MarketSnapshot:
         """
-        Build and return one MarketSnapshot.
+        Build one MarketSnapshot from CollectedData.
         """
 
         return MarketSnapshot(
-            timestamp=timestamp,
-            live_price=live_price,
-            historical_candles=historical_candles,
-            option_chain=option_chain,
-            open_interest=open_interest,
-            volume=volume,
-            pcr=pcr,
-            india_vix=india_vix,
-            global_markets=global_markets,
-            institutional_data=institutional_data,
-            macro_events=macro_events,
+            timestamp=collected_data.price.timestamp,
+            live_price=collected_data.price.last_price,
+
+            # Historical data
+            historical_candles=collected_data.historical,
+
+            # Not implemented yet
+            option_chain=None,
+            open_interest=None,
+
+            # Live price information
+            volume=collected_data.price.volume,
+
+            # Future collectors
+            pcr=None,
+            india_vix=None,
+            global_markets=None,
+            institutional_data=None,
+            macro_events=None,
+
             data_quality=data_quality,
         )
