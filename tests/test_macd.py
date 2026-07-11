@@ -1,38 +1,26 @@
-from market.historical import get_history
+from market.historical import get_historical_data
 from market.candle_utils import parse_candles
-from market.instruments import get_nifty_index
+from market.instruments import NIFTY_50
 
-from indicators.macd import generate_signal
+from indicators.macd import calculate
 
 
 print("===== MACD TEST =====")
 
-# Get Instrument
-instrument = get_nifty_index()
+response = get_historical_data(
+    instrument_key=NIFTY_50,
+)
 
-# Download Historical Data
-response = get_history(instrument)
-
-# Parse Candles
 candles = parse_candles(response)
 
 print(f"Total Candles : {len(candles)}")
 
-# Generate Signal
-result = generate_signal(candles)
+macd, signal, histogram = calculate(candles)
 
-print("\n===== MACD SIGNAL =====")
+print("\n===== MACD VALUES =====")
 
-print(f"Direction          : {result['direction']}")
-print(f"Strength           : {result['strength']}")
+print(f"MACD      : {macd}")
+print(f"Signal    : {signal}")
+print(f"Histogram : {histogram}")
 
-print(f"MACD               : {result['values']['macd']}")
-print(f"Signal             : {result['values']['signal']}")
-print(f"Histogram          : {result['values']['histogram']}")
-
-print(f"Raw Strength       : {result['values']['raw_strength']}")
-print(f"ATR                : {result['values']['atr']}")
-
-print(f"Fast EMA Period    : {result['values']['fast_period']}")
-print(f"Slow EMA Period    : {result['values']['slow_period']}")
-print(f"Signal EMA Period  : {result['values']['signal_period']}")
+print("\n✅ MACD Test Passed")

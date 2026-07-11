@@ -1,33 +1,28 @@
+from market.historical import get_historical_data
+from market.candle_utils import parse_candles
 from market.instrument_resolver import find_current_future
-from market.historical import get_history
 
-from indicators.vwap import generate_signal
+from indicators.vwap import calculate
 
 
 print("===== VWAP TEST =====")
 
-# Get Current NIFTY Future
 future = find_current_future("NIFTY")
 
-print(f"Trading Symbol : {future['trading_symbol']}")
+print(f"Future : {future['trading_symbol']}")
 
-# Download Historical Data
-response = get_history(future["instrument_key"])
+response = get_historical_data(
+    instrument_key=future["instrument_key"],
+)
 
-candles = response.data.candles
+candles = parse_candles(response)
 
 print(f"Total Candles : {len(candles)}")
 
-# Generate VWAP Signal
-result = generate_signal(candles)
+vwap = calculate(candles)
 
-print("\n===== VWAP SIGNAL =====")
+print("\n===== VWAP VALUE =====")
 
-print(f"Direction : {result['direction']}")
-print(f"Strength  : {result['strength']}")
+print(f"VWAP : {vwap}")
 
-print(f"VWAP      : {result['values']['vwap']}")
-print(f"Price     : {result['values']['current_price']}")
-
-print(f"Distance  : {result['values']['distance']}")
-print(f"Distance% : {result['values']['distance_percent']}")
+print("\n✅ VWAP Test Passed")

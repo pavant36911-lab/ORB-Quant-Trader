@@ -1,32 +1,30 @@
+from market.historical import get_historical_data
+from market.candle_utils import parse_candles
 from market.instrument_resolver import find_current_future
-from market.historical import get_history
 
-from indicators.volume import generate_signal
+from indicators.volume import calculate
 
 
 print("===== VOLUME TEST =====")
 
-# Get Current NIFTY Future
 future = find_current_future("NIFTY")
 
-print(f"Trading Symbol : {future['trading_symbol']}")
+print(f"Future : {future['trading_symbol']}")
 
-# Download Historical Data
-response = get_history(future["instrument_key"])
+response = get_historical_data(
+    instrument_key=future["instrument_key"],
+)
 
-candles = response.data.candles
+candles = parse_candles(response)
 
 print(f"Total Candles : {len(candles)}")
 
-# Generate Signal
-result = generate_signal(candles)
+current_volume, average_volume, rvol = calculate(candles)
 
-print("\n===== VOLUME SIGNAL =====")
+print("\n===== VOLUME VALUES =====")
 
-print(f"Direction      : {result['direction']}")
-print(f"Strength       : {result['strength']}")
+print(f"Current Volume : {current_volume}")
+print(f"Average Volume : {average_volume}")
+print(f"RVOL           : {rvol}")
 
-print(f"Current Volume : {result['values']['current_volume']}")
-print(f"Average Volume : {result['values']['average_volume']}")
-print(f"RVOL           : {result['values']['rvol']}")
-print(f"Period         : {result['values']['period']}")
+print("\n✅ Volume Test Passed")

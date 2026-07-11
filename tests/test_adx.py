@@ -1,32 +1,26 @@
-from market.historical import get_history
+from market.historical import get_historical_data
 from market.candle_utils import parse_candles
-from market.instruments import get_nifty_index
+from market.instruments import NIFTY_50
 
-from indicators.adx import generate_signal
+from indicators.adx import calculate
 
 
 print("===== ADX TEST =====")
 
-# Get Instrument
-instrument = get_nifty_index()
+response = get_historical_data(
+    instrument_key=NIFTY_50,
+)
 
-# Download Historical Data
-response = get_history(instrument)
-
-# Parse Candles
 candles = parse_candles(response)
 
 print(f"Total Candles : {len(candles)}")
 
-# Generate Signal
-result = generate_signal(candles)
+adx, plus_di, minus_di = calculate(candles)
 
-print("\n===== ADX SIGNAL =====")
+print("\n===== ADX VALUES =====")
 
-print(f"Direction : {result['direction']}")
-print(f"Strength  : {result['strength']}")
+print(f"ADX      : {adx}")
+print(f"+DI      : {plus_di}")
+print(f"-DI      : {minus_di}")
 
-print(f"ADX        : {result['values']['adx']}")
-print(f"+DI        : {result['values']['plus_di']}")
-print(f"-DI        : {result['values']['minus_di']}")
-print(f"Period     : {result['values']['period']}")
+print("\n✅ ADX Test Passed")

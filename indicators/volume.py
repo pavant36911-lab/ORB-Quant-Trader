@@ -1,105 +1,37 @@
-from evidence.classifier import EvidenceClassifier
-
 import pandas as pd
 
 
-# --------------------------------------------------
-# Private Helper Functions
-# --------------------------------------------------
-
-def calculate_rvol(candles, period=20):
+def calculate(
+    candles,
+    period: int = 20,
+):
     """
-    Calculate Relative Volume (RVOL).
-
-    Args:
-        candles : Raw historical candles
-        period  : Average volume period
-
-    Returns:
-        current_volume, average_volume, rvol
+    Calculate Relative Volume.
     """
 
-    df = pd.DataFrame(
-        candles,
-        columns=[
-            "datetime",
-            "open",
-            "high",
-            "low",
-            "close",
-            "volume",
-            "oi"
-        ]
-    )
+    df = pd.DataFrame(candles)
 
     current_volume = df["volume"].iloc[-1]
 
     average_volume = (
         df["volume"]
-        .rolling(window=period)
+        .rolling(period)
         .mean()
         .iloc[-1]
     )
 
-    # -----------------------------
-    # Validation
-    # -----------------------------
-
-    if average_volume == 0 or pd.isna(average_volume):
+    if (
+        pd.isna(average_volume)
+        or average_volume == 0
+    ):
         raise ValueError(
-            "Average volume is zero. "
-            "Volume Analysis requires a traded instrument "
-            "(e.g. NIFTY Future), not an index."
+            "Average volume is zero."
         )
 
     rvol = current_volume / average_volume
 
     return (
-        round(current_volume, 2),
-        round(average_volume, 2),
-        round(rvol, 2)
+        round(float(current_volume), 2),
+        round(float(average_volume), 2),
+        round(float(rvol), 2),
     )
-
-
-# --------------------------------------------------
-# Public API
-# --------------------------------------------------
-
-def generate_signal(candles, period=20):
-    """
-    Evidence Provider: Volume Analysis
-
-    Purpose:
-        Measures market participation using Relative Volume.
-
-    Question Answered:
-        Is the current market move supported by participation?
-
-    Returns:
-        Standard QDE Evidence Provider.
-    """
-
-    classifier = EvidenceClassifier()
-
-    current_volume, average_volume, rvol = calculate_rvol(
-        candles,
-        period
-    )
-
-    strength = classifier.classify_strength(
-        score=rvol,
-        weak_threshold=0.8,
-        moderate_threshold=1.2
-    )
-
-    return {
-        "name": "Volume",
-        "direction": "Neutral",
-        "strength": strength,
-        "values": {
-            "current_volume": current_volume,
-            "average_volume": average_volume,
-            "rvol": rvol,
-            "period": period
-        }
-    }

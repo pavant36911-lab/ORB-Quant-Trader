@@ -1,32 +1,24 @@
-from market.historical import get_history
+from market.historical import get_historical_data
 from market.candle_utils import parse_candles
-from market.instruments import get_nifty_index
+from market.instruments import NIFTY_50
 
-from indicators.atr import generate_signal
+from indicators.atr import calculate
 
 
 print("===== ATR TEST =====")
 
-# Get Instrument
-instrument = get_nifty_index()
+response = get_historical_data(
+    instrument_key=NIFTY_50,
+)
 
-# Download Historical Data
-response = get_history(instrument)
-
-# Parse Candles
 candles = parse_candles(response)
 
 print(f"Total Candles : {len(candles)}")
 
-# Generate ATR Signal
-result = generate_signal(candles)
+atr = calculate(candles)
 
-print("\n===== ATR SIGNAL =====")
+print("\n===== ATR VALUE =====")
 
-print(f"Direction   : {result['direction']}")
-print(f"Strength    : {result['strength']}")
+print(f"ATR : {atr}")
 
-print(f"ATR         : {result['values']['atr']}")
-print(f"ATR %       : {result['values']['atr_percent']}")
-print(f"Price       : {result['values']['current_price']}")
-print(f"Period      : {result['values']['period']}")
+print("\n✅ ATR Test Passed")

@@ -1,23 +1,13 @@
-from evidence.classifier import EvidenceClassifier
-
 import pandas as pd
 import numpy as np
 
 
-# --------------------------------------------------
-# Private Helper Functions
-# --------------------------------------------------
-
-def calculate_adx(candles, period=14):
+def calculate(
+    candles,
+    period: int = 14,
+):
     """
     Calculate ADX, +DI and -DI.
-
-    Args:
-        candles : Parsed candle dictionaries
-        period  : ADX period
-
-    Returns:
-        (adx, plus_di, minus_di)
     """
 
     df = pd.DataFrame(candles)
@@ -26,30 +16,30 @@ def calculate_adx(candles, period=14):
     low = df["low"]
     close = df["close"]
 
-    # True Range (TR)
     tr1 = high - low
     tr2 = (high - close.shift(1)).abs()
     tr3 = (low - close.shift(1)).abs()
 
-    tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
+    tr = pd.concat(
+        [tr1, tr2, tr3],
+        axis=1,
+    ).max(axis=1)
 
-    # Directional Movement
     up_move = high.diff()
     down_move = -low.diff()
 
     plus_dm = np.where(
         (up_move > down_move) & (up_move > 0),
         up_move,
-        0.0
+        0.0,
     )
 
     minus_dm = np.where(
         (down_move > up_move) & (down_move > 0),
         down_move,
-        0.0
+        0.0,
     )
 
-    # Wilder's smoothing
     atr = tr.rolling(period).mean()
 
     plus_dm = pd.Series(plus_dm).rolling(period).mean()
@@ -66,53 +56,7 @@ def calculate_adx(candles, period=14):
     adx = dx.rolling(period).mean()
 
     return (
-        round(adx.iloc[-1], 2),
-        round(plus_di.iloc[-1], 2),
-        round(minus_di.iloc[-1], 2)
+        round(float(adx.iloc[-1]), 2),
+        round(float(plus_di.iloc[-1]), 2),
+        round(float(minus_di.iloc[-1]), 2),
     )
-
-
-# --------------------------------------------------
-# Public API
-# --------------------------------------------------
-
-def generate_signal(candles, period=14):
-    """
-    Generate ADX Evidence Provider.
-    """
-
-    classifier = EvidenceClassifier()
-
-    adx, plus_di, minus_di = calculate_adx(
-        candles,
-        period
-    )
-
-    # Direction
-    if plus_di > minus_di:
-        direction = "Bullish"
-
-    elif minus_di > plus_di:
-        direction = "Bearish"
-
-    else:
-        direction = "Neutral"
-
-    # Strength
-    strength = classifier.classify_strength(
-        score=adx,
-        weak_threshold=20,
-        moderate_threshold=25
-    )
-
-    return {
-        "name": "ADX",
-        "direction": direction,
-        "strength": strength,
-        "values": {
-            "adx": adx,
-            "plus_di": plus_di,
-            "minus_di": minus_di,
-            "period": period
-        }
-    }

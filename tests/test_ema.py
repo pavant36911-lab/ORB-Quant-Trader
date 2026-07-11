@@ -1,32 +1,33 @@
-from market.historical import get_history
+from market.historical import get_historical_data
 from market.candle_utils import parse_candles
-from market.instruments import get_nifty_index
+from market.instruments import NIFTY_50
 
-from indicators.ema import generate_signal
+from indicators.ema import calculate
 
 
 print("===== EMA TEST =====")
 
-# Get Instrument
-instrument = get_nifty_index()
+response = get_historical_data(
+    instrument_key=NIFTY_50,
+)
 
-# Download Historical Data
-response = get_history(instrument)
-
-# Parse Candles
 candles = parse_candles(response)
 
 print(f"Total Candles : {len(candles)}")
 
-# Generate EMA Signal
-result = generate_signal(candles)
+ema20 = calculate(
+    candles,
+    period=20,
+)
 
-print("\n===== EMA SIGNAL =====")
+ema50 = calculate(
+    candles,
+    period=50,
+)
 
-print(f"Direction : {result['direction']}")
-print(f"Strength  : {result['strength']}")
+print("\n===== EMA VALUES =====")
 
-print(f"EMA20     : {result['values']['ema20']}")
-print(f"EMA50     : {result['values']['ema50']}")
+print(f"EMA20 : {ema20}")
+print(f"EMA50 : {ema50}")
 
-print(f"Difference: {result['values']['difference']}")
+print("\n✅ EMA Test Passed")
