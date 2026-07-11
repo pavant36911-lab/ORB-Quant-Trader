@@ -6,19 +6,19 @@ from market.collected_data import CollectedData
 
 class Scheduler:
     """
-    Executes one market data collection cycle.
+    Executes one complete market data collection cycle.
 
     Responsibility:
-        - Accept a CollectionRequest
-        - Delegate collection to CollectorManager
+        - Receive a CollectionRequest
+        - Delegate to CollectorManager
         - Return CollectedData
 
     Not Responsible:
-        - Timing
         - Infinite loops
+        - Time scheduling
         - Threading
-        - Strategy execution
-        - Decision making
+        - Trading decisions
+        - Order execution
     """
 
     def __init__(

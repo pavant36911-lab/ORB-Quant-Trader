@@ -53,4 +53,4 @@ assert data.news is not None
 assert data.global_market is not None
 assert data.macro is not None
 
-print("✅ Scheduler Test Passed")
+print("\n✅ Scheduler Test Passed")
