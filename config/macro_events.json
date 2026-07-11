@@ -1,0 +1,38 @@
+[
+    {
+        "event": "RBI Monetary Policy",
+        "country": "India",
+        "event_time": "2026-08-05T10:00:00",
+        "actual": null,
+        "forecast": null,
+        "previous": null,
+        "importance": "High"
+    },
+    {
+        "event": "US CPI",
+        "country": "USA",
+        "event_time": "2026-07-15T18:00:00",
+        "actual": null,
+        "forecast": "3.1%",
+        "previous": "3.2%",
+        "importance": "High"
+    },
+    {
+        "event": "US FOMC Meeting",
+        "country": "USA",
+        "event_time": "2026-07-29T23:30:00",
+        "actual": null,
+        "forecast": null,
+        "previous": null,
+        "importance": "High"
+    },
+    {
+        "event": "Monthly Expiry",
+        "country": "India",
+        "event_time": "2026-07-30T15:30:00",
+        "actual": null,
+        "forecast": null,
+        "previous": null,
+        "importance": "High"
+    }
+]
