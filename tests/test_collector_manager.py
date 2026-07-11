@@ -1,13 +1,54 @@
 from collectors.collector_manager import CollectorManager
 
-print("\nTesting Collector Manager...\n")
+from collectors.price_collector import PriceCollector
+from collectors.historical_collector import HistoricalCollector
+from collectors.option_chain_collector import OptionChainCollector
+from collectors.vix_collector import VIXCollector
+from collectors.institutional_collector import InstitutionalCollector
+from collectors.macro_collector import MacroCollector
+from collectors.news_collector import NewsCollector
+from collectors.global_market_collector import GlobalMarketCollector
 
-manager = CollectorManager()
+from providers.dummy_news_provider import DummyNewsProvider
+from providers.dummy_global_provider import DummyGlobalProvider
 
-data = manager.collect("NSE_INDEX|Nifty 50")
+from market.collection_request import CollectionRequest
+
+
+print("\nTesting CollectorManager...\n")
+
+manager = CollectorManager(
+    price_collector=PriceCollector(),
+    historical_collector=HistoricalCollector(),
+    option_chain_collector=OptionChainCollector(),
+    vix_collector=VIXCollector(),
+    institutional_collector=InstitutionalCollector(),
+    macro_collector=MacroCollector(),
+    news_collector=NewsCollector(
+        provider=DummyNewsProvider(),
+    ),
+    global_market_collector=GlobalMarketCollector(
+        provider=DummyGlobalProvider(),
+    ),
+)
+
+request = CollectionRequest(
+    instrument_key="NSE_INDEX|Nifty 50",
+    interval="1",
+    option_expiry="2026-07-30",
+)
+
+data = manager.collect(request)
 
 print(data)
 
-assert data.price.last_price is not None
+assert data.price_quote is not None
+assert data.historical_candles is not None
+assert data.option_chain is not None
+assert data.vix is not None
+assert data.institutional is not None
+assert data.news is not None
+assert data.global_market is not None
+assert data.macro is not None
 
-print("\n✅ Collector Manager Test Passed")
+print("\n✅ CollectorManager Test Passed")

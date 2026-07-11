@@ -11,15 +11,15 @@ class HistoricalCollector:
     """
     Responsibility:
         Collect historical candles and convert them
-        into QDE HistoricalCandles.
+        into immutable HistoricalCandles.
 
     Not Responsible:
         - Indicator calculations
         - Validation
-        - Snapshot creation
+        - Decision making
     """
 
-    def get_historical_candles(
+    def collect(
         self,
         instrument_key: str,
         from_date: str,
@@ -27,6 +27,9 @@ class HistoricalCollector:
         unit: str = "minutes",
         interval: str = "1",
     ) -> HistoricalCandles:
+        """
+        Collect historical OHLCV candles.
+        """
 
         response = get_historical_data(
             instrument_key=instrument_key,
@@ -38,16 +41,16 @@ class HistoricalCollector:
 
         candles = []
 
-        for c in response.data.candles:
+        for candle in response.data.candles:
 
             candles.append(
                 Candle(
-                    timestamp=datetime.fromisoformat(c[0]),
-                    open=float(c[1]),
-                    high=float(c[2]),
-                    low=float(c[3]),
-                    close=float(c[4]),
-                    volume=int(c[5]),
+                    timestamp=datetime.fromisoformat(candle[0]),
+                    open=float(candle[1]),
+                    high=float(candle[2]),
+                    low=float(candle[3]),
+                    close=float(candle[4]),
+                    volume=int(candle[5]),
                 )
             )
 

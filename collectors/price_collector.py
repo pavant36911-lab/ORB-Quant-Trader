@@ -16,7 +16,13 @@ class PriceCollector:
         - Decision making
     """
 
-    def get_latest_price(self, instrument_key: str) -> PriceQuote:
+    def collect(
+        self,
+        instrument_key: str,
+    ) -> PriceQuote:
+        """
+        Collect the latest market price.
+        """
 
         response = get_market_quote(instrument_key)
 
