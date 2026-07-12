@@ -234,3 +234,42 @@ def print_trade_plan(plan):
     for reason in plan.reasons:
 
         print(f" - {reason}")
+
+        # ============================================================
+# Risk Plan
+# ============================================================
+
+def print_risk_plan(plan):
+
+    print_section("Risk Plan")
+
+    print(f"Strategy          : {plan.strategy.name}")
+    print(f"Direction         : {plan.direction.name}")
+    print(f"Status            : {plan.status.name}")
+    print(f"Permission        : {plan.permission.name}")
+
+    print()
+
+    print(f"Quantity          : {plan.quantity}")
+    print(f"Capital Required  : {plan.capital_required:.2f}")
+    print(f"Risk Amount       : {plan.risk_amount:.2f}")
+
+    print()
+
+    print(f"Entry             : {plan.entry_price:.2f}")
+    print(f"Stop Loss         : {plan.stop_loss:.2f}")
+    print(f"Target 1          : {plan.target_1:.2f}")
+    print(f"Target 2          : {plan.target_2:.2f}")
+
+    print()
+
+    print(f"Risk Reward       : {plan.risk_reward:.2f}")
+    print(f"Valid             : {plan.valid}")
+
+    print()
+
+    print("Reasons")
+
+    for reason in plan.reasons:
+
+        print(f" - {reason}")
