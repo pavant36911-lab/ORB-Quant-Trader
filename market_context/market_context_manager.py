@@ -6,6 +6,8 @@ from market_context.market_context_snapshot import (
 
 from market_context.session import SessionContext
 from market_context.orb import ORBContext
+from market_context.gap import GapContext
+from market_context.oi import OIContext
 
 
 class MarketContextManager:
@@ -24,13 +26,15 @@ class MarketContextManager:
 
     Notes
     -----
-    Phase 5 (v1)
+    Phase 5.1
 
-    Some market context information (Gap, OI Bias,
-    Regime, Expiry) is still placeholder.
+    Implemented:
+        ✓ Gap Calculation
+        ✓ OI Bias Calculation
 
-    ORB context has been separated into ORBContext,
-    following the QDE architecture.
+    Remaining:
+        - Market Regime
+        - Expiry Detection
     """
 
     def build(
@@ -88,7 +92,13 @@ class MarketContextManager:
         # Gap
         # ==========================================================
 
-        gap_percent = 0.0
+        gap_percent = GapContext.calculate(
+
+            previous_close=collected_data.price_quote.close,
+
+            open_price=collected_data.price_quote.open,
+
+        )
 
         # ==========================================================
         # PCR
@@ -100,7 +110,9 @@ class MarketContextManager:
         # OI Bias
         # ==========================================================
 
-        oi_bias = 0.0
+        oi_bias = OIContext.calculate(
+            collected_data.option_chain,
+        )
 
         # ==========================================================
         # India VIX
