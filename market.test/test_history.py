@@ -1,23 +1,21 @@
-from market.historical import get_history
-from market.candle_utils import parse_candles
-from strategy.orb import calculate_orb
-from strategy.breakout import detect_breakout
+from collectors.historical_collector import HistoricalCollector
+from market.instruments import NIFTY_50
 
-from market.instruments import get_nifty_index
+print("\nTesting HistoricalCollector...\n")
 
-instrument = get_nifty_index()
+collector = HistoricalCollector()
 
-response = get_history(instrument)
+history = collector.collect(
+    instrument_key=NIFTY_50,
+    from_date="2026-07-10",
+    to_date="2026-07-18",
+    unit="minutes",
+    interval="1",
+)
 
-candles = parse_candles(response)
+assert history is not None
+assert len(history.candles) > 0
 
-orb = calculate_orb(candles)
+print(f"Candles Loaded: {len(history.candles)}")
 
-breakout = detect_breakout(candles, orb)
-
-print("========== ORB ==========")
-print(f"High : {orb['high']}")
-print(f"Low  : {orb['low']}")
-
-print("\n========== BREAKOUT ==========")
-print(breakout)
+print("\n✅ HistoricalCollector Test Passed")

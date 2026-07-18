@@ -271,4 +271,6 @@ class QDETestFactory:
 
             macro=macro,
 
+            option_expiry=DEFAULT_EXPIRY,
+
         )

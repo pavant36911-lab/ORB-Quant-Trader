@@ -40,3 +40,6 @@ class CollectedData:
     global_market: GlobalMarketSnapshot
 
     macro: MacroSnapshot
+
+    # Collection metadata
+    option_expiry: str

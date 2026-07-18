@@ -26,7 +26,6 @@ class CollectorManager:
         - Scheduling
         - Validation
         - Decision making
-        - Indicator calculation
     """
 
     def __init__(
@@ -63,6 +62,7 @@ class CollectorManager:
         to_date = today.isoformat()
 
         return CollectedData(
+
             price_quote=self._price.collect(
                 request.instrument_key,
             ),
@@ -92,4 +92,7 @@ class CollectorManager:
             global_market=self._global_market.collect(),
 
             macro=self._macro.collect(),
+
+            option_expiry=request.option_expiry,
+
         )

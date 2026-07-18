@@ -41,7 +41,6 @@ class GapContext:
         """
 
         if previous_close <= 0:
-
             return 0.0
 
         gap_percent = (

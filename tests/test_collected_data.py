@@ -145,6 +145,8 @@ collected_data = CollectedData(
     news=news,
     global_market=global_market,
     macro=macro,
+    option_expiry="2026-07-14",
+
 )
 
 print(collected_data)

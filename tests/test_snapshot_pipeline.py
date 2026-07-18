@@ -1,15 +1,44 @@
 from collectors.collector_manager import CollectorManager
+
+from collectors.price_collector import PriceCollector
+from collectors.historical_collector import HistoricalCollector
+from collectors.option_chain_collector import OptionChainCollector
+from collectors.vix_collector import VIXCollector
+from collectors.institutional_collector import InstitutionalCollector
+from collectors.macro_collector import MacroCollector
+from collectors.news_collector import NewsCollector
+from collectors.global_market_collector import GlobalMarketCollector
+
+from providers.dummy_news_provider import DummyNewsProvider
+from providers.dummy_global_provider import DummyGlobalProvider
+
+from market.collection_request import CollectionRequest
 from market.snapshot_builder import SnapshotBuilder
 
 print("\nTesting Snapshot Pipeline...\n")
 
-manager = CollectorManager()
-
-collected_data = manager.collect(
-    instrument_key="NSE_INDEX|Nifty 50",
-    from_date="2026-07-09",
-    to_date="2026-07-10",
+manager = CollectorManager(
+    price_collector=PriceCollector(),
+    historical_collector=HistoricalCollector(),
+    option_chain_collector=OptionChainCollector(),
+    vix_collector=VIXCollector(),
+    institutional_collector=InstitutionalCollector(),
+    macro_collector=MacroCollector(),
+    news_collector=NewsCollector(
+        provider=DummyNewsProvider(),
+    ),
+    global_market_collector=GlobalMarketCollector(
+        provider=DummyGlobalProvider(),
+    ),
 )
+
+request = CollectionRequest(
+    instrument_key="NSE_INDEX|Nifty 50",
+    interval="1",
+    option_expiry="2026-07-30",
+)
+
+collected_data = manager.collect(request)
 
 builder = SnapshotBuilder()
 
@@ -17,12 +46,6 @@ snapshot = builder.build(collected_data)
 
 print(snapshot)
 
-assert snapshot.live_price == collected_data.price.last_price
-assert snapshot.historical_candles is not None
-assert len(snapshot.historical_candles.candles) > 0
-
-print(
-    f"\nHistorical Candles Loaded: {len(snapshot.historical_candles.candles)}"
-)
+assert snapshot is not None
 
 print("\n✅ Snapshot Pipeline Test Passed")

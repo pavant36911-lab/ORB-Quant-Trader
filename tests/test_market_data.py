@@ -573,6 +573,7 @@ def build_neutral_market(
             timestamp=timestamp,
             pcr=DEFAULT_PCR,
         ),
+        option_expiry=DEFAULT_EXPIRY,
         vix=_build_vix_snapshot(
             timestamp=timestamp,
         ),
@@ -698,6 +699,179 @@ def build_bearish_market(
         vix=bearish_vix,
         institutional=bearish_institutional,
     )
+def build_gap_up_market(
+    *,
+    instrument_key: str = DEFAULT_INSTRUMENT_KEY,
+    last_price: float = DEFAULT_LAST_PRICE,
+    timestamp: datetime = DEFAULT_TIMESTAMP,
+) -> CollectedData:
+    """
+    Build a gap-up market scenario.
+    """
+
+    market = build_neutral_market(
+        instrument_key=instrument_key,
+        last_price=last_price,
+        timestamp=timestamp,
+    )
+
+    previous_close = market.price_quote.close
+    today_open = previous_close + GAP_POINTS
+
+    gap_price = replace(
+        market.price_quote,
+        open=today_open,
+        high=today_open + 50,
+        low=previous_close,
+        close=previous_close,
+    )
+
+    return replace(
+        market,
+        price_quote=gap_price,
+    )
+def build_gap_down_market(
+    *,
+    instrument_key: str = DEFAULT_INSTRUMENT_KEY,
+    last_price: float = DEFAULT_LAST_PRICE,
+    timestamp: datetime = DEFAULT_TIMESTAMP,
+) -> CollectedData:
+    """
+    Build a gap-down market scenario.
+    """
+
+    market = build_neutral_market(
+        instrument_key=instrument_key,
+        last_price=last_price,
+        timestamp=timestamp,
+    )
+
+    previous_close = market.price_quote.close
+    today_open = previous_close - GAP_POINTS
+
+    gap_price = replace(
+        market.price_quote,
+        open=today_open,
+        high=previous_close,
+        low=today_open - 50,
+        close=previous_close,
+    )
+
+    return replace(
+        market,
+        price_quote=gap_price,
+    )
+def build_high_vix_market(
+    *,
+    instrument_key: str = DEFAULT_INSTRUMENT_KEY,
+    last_price: float = DEFAULT_LAST_PRICE,
+    timestamp: datetime = DEFAULT_TIMESTAMP,
+) -> CollectedData:
+    """
+    Build a high volatility market scenario.
+    """
+
+    market = build_neutral_market(
+        instrument_key=instrument_key,
+        last_price=last_price,
+        timestamp=timestamp,
+    )
+
+    high_vix = replace(
+        market.vix,
+        value=HIGH_VIX,
+        net_change=HIGH_VIX_NET_CHANGE,
+        open=HIGH_VIX,
+        high=HIGH_VIX + 0.5,
+        low=HIGH_VIX - 0.5,
+        close=HIGH_VIX,
+    )
+
+    return replace(
+        market,
+        vix=high_vix,
+    )
+def build_low_vix_market(
+    *,
+    instrument_key: str = DEFAULT_INSTRUMENT_KEY,
+    last_price: float = DEFAULT_LAST_PRICE,
+    timestamp: datetime = DEFAULT_TIMESTAMP,
+) -> CollectedData:
+    """
+    Build a low volatility market scenario.
+    """
+
+    market = build_neutral_market(
+        instrument_key=instrument_key,
+        last_price=last_price,
+        timestamp=timestamp,
+    )
+
+    low_vix = replace(
+        market.vix,
+        value=LOW_VIX,
+        net_change=LOW_VIX_NET_CHANGE,
+        open=LOW_VIX,
+        high=LOW_VIX + 0.5,
+        low=LOW_VIX - 0.5,
+        close=LOW_VIX,
+    )
+
+    return replace(
+        market,
+        vix=low_vix,
+    )
+def build_high_pcr_market(
+    *,
+    instrument_key: str = DEFAULT_INSTRUMENT_KEY,
+    last_price: float = DEFAULT_LAST_PRICE,
+    timestamp: datetime = DEFAULT_TIMESTAMP,
+) -> CollectedData:
+    """
+    Build a high PCR market scenario.
+    """
+
+    market = build_neutral_market(
+        instrument_key=instrument_key,
+        last_price=last_price,
+        timestamp=timestamp,
+    )
+
+    high_pcr_option_chain = replace(
+        market.option_chain,
+        pcr=BULLISH_PCR,
+    )
+
+    return replace(
+        market,
+        option_chain=high_pcr_option_chain,
+    )
+def build_low_pcr_market(
+    *,
+    instrument_key: str = DEFAULT_INSTRUMENT_KEY,
+    last_price: float = DEFAULT_LAST_PRICE,
+    timestamp: datetime = DEFAULT_TIMESTAMP,
+) -> CollectedData:
+    """
+    Build a low PCR market scenario.
+    """
+
+    market = build_neutral_market(
+        instrument_key=instrument_key,
+        last_price=last_price,
+        timestamp=timestamp,
+    )
+
+    low_pcr_option_chain = replace(
+        market.option_chain,
+        pcr=BEARISH_PCR,
+    )
+
+    return replace(
+        market,
+        option_chain=low_pcr_option_chain,
+    )
+
 def test_build_neutral_market():
     """
     Smoke test to verify the default market scenario.
@@ -731,3 +905,33 @@ def test_build_bearish_market():
     assert market.option_chain.pcr < DEFAULT_PCR
     assert market.vix.value > DEFAULT_VIX_VALUE
     assert market.institutional.fii_net < 0
+
+def test_build_gap_up_market():
+    market = build_gap_up_market()
+
+    assert market.price_quote.open > market.price_quote.close
+
+def test_build_gap_down_market():
+    market = build_gap_down_market()
+
+    assert market.price_quote.open < market.price_quote.close
+
+def test_build_high_vix_market():
+    market = build_high_vix_market()
+
+    assert market.vix.value == HIGH_VIX
+    assert market.vix.net_change == HIGH_VIX_NET_CHANGE
+def test_build_low_vix_market():
+    market = build_low_vix_market()
+
+    assert market.vix.value == LOW_VIX
+    assert market.vix.net_change == LOW_VIX_NET_CHANGE
+def test_build_high_pcr_market():
+    market = build_high_pcr_market()
+
+    assert market.option_chain.pcr == BULLISH_PCR
+
+def test_build_low_pcr_market():
+    market = build_low_pcr_market()
+
+    assert market.option_chain.pcr == BEARISH_PCR

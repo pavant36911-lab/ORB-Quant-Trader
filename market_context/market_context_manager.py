@@ -1,3 +1,5 @@
+from datetime import date
+
 from market_context.market_context_snapshot import (
     MarketContextSnapshot,
     SessionState,
@@ -31,10 +33,10 @@ class MarketContextManager:
     Implemented:
         ✓ Gap Calculation
         ✓ OI Bias Calculation
+        ✓ Expiry Detection
 
     Remaining:
         - Market Regime
-        - Expiry Detection
     """
 
     def build(
@@ -124,7 +126,10 @@ class MarketContextManager:
         # Expiry
         # ==========================================================
 
-        expiry_day = False
+        expiry_day = (
+            collected_data.option_expiry
+            == date.today().isoformat()
+        )
 
         # ==========================================================
         # Snapshot
