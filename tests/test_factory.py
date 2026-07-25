@@ -87,7 +87,8 @@ class QDETestFactory:
         return self._get(
             "market_context_snapshot",
             lambda: MarketContextManager().build(
-                self.collected_data
+                self.collected_data,
+                self.indicator_snapshot,       # ← fix: pass indicator_snapshot
             ),
         )
 
@@ -270,7 +271,6 @@ class QDETestFactory:
             global_market=global_market,
 
             macro=macro,
-
             option_expiry=DEFAULT_EXPIRY,
 
         )
