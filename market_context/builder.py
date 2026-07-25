@@ -1,13 +1,13 @@
-from datetime import time
+from datetime import datetime, time
 
 from market.collected_data import CollectedData
+from market.historical_candles import Candle
 from market_context.market_context_snapshot import (
     MarketContextSnapshot,
     SessionState,
     MarketRegime,
     ORBState,
 )
-
 
 class MarketContextBuilder:
 
@@ -57,6 +57,17 @@ class MarketContextBuilder:
             return SessionState.FORCE_EXIT
 
         return SessionState.CLOSED
+    
+    def _get_orb_candles(
+        self,
+        collected_data: CollectedData,
+    ) -> tuple:
+
+        return tuple(
+            candle
+            for candle in collected_data.historical_candles.candles
+            if self.MARKET_OPEN <= candle.timestamp.time() < self.ORB_END
+        )
 
     def _calculate_regime(
         self,
@@ -70,21 +81,61 @@ class MarketContextBuilder:
         collected_data: CollectedData,
     ) -> ORBState:
 
-        return ORBState.NOT_FORMED
+        if self._calculate_session(collected_data) == SessionState.ORB_FORMING:
+            return ORBState.NOT_FORMED
+
+        latest_close = collected_data.historical_candles.candles[-1].close
+
+        orb_candles = self._get_orb_candles(collected_data)
+
+        orb_high = max((c.high for c in orb_candles), default=0.0)
+        orb_low = min((c.low for c in orb_candles), default=0.0)
+
+        print(
+            f"latest_close={latest_close}, "
+            f"orb_high={orb_high}, "
+            f"orb_low={orb_low}"
+        )
+
+        if latest_close > orb_high:
+            return ORBState.BREAKOUT
+
+        if latest_close < orb_low:
+            return ORBState.BREAKDOWN
+
+        return ORBState.FORMED
 
     def _calculate_orb_high(
         self,
         collected_data: CollectedData,
     ) -> float:
 
-        return 0.0
+        if self._calculate_session(collected_data) == SessionState.ORB_FORMING:
+            return 0.0
+
+        orb_candles = self._get_orb_candles(collected_data)
+
+        if not orb_candles:
+            return 0.0
+
+        return max(candle.high for candle in orb_candles)
+    
 
     def _calculate_orb_low(
         self,
         collected_data: CollectedData,
     ) -> float:
 
-        return 0.0
+        if self._calculate_session(collected_data) == SessionState.ORB_FORMING:
+            return 0.0
+
+        orb_candles = self._get_orb_candles(collected_data)
+
+        if not orb_candles:
+            return 0.0
+
+        return min(candle.low for candle in orb_candles)
+    
 
     def _calculate_gap_percent(
         self,
