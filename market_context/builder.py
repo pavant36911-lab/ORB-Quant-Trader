@@ -38,9 +38,26 @@ class MarketContextBuilder:
         self,
         collected_data: CollectedData,
     ) -> SessionState:
+        latest_candle = collected_data.historical_candles.candles[-1]
+        current_time = latest_candle.timestamp.time()
 
-        return SessionState.PRE_MARKET
-    
+        if current_time < self.MARKET_OPEN:
+            return SessionState.PRE_MARKET
+
+        if current_time < self.ORB_END:
+            return SessionState.ORB_FORMING
+
+        if current_time < self.ENTRY_END:
+            return SessionState.ENTRY_WINDOW
+
+        if current_time < self.FORCE_EXIT:
+            return SessionState.POSITION_MANAGEMENT
+
+        if current_time < self.MARKET_CLOSE:
+            return SessionState.FORCE_EXIT
+
+        return SessionState.CLOSED
+
     def _calculate_regime(
         self,
         collected_data: CollectedData,
