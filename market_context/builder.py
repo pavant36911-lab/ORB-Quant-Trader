@@ -3,6 +3,7 @@ from datetime import datetime, time
 from market.collected_data import CollectedData
 from market_context.analyzers.vix_analyzer import VixAnalyzer
 from market_context.analyzers.pcr_analyzer import PcrAnalyzer
+from market_context.analyzers.oi_bias_analyzer import OIBiasAnalyzer
 from market.historical_candles import Candle
 from market_context.market_context_snapshot import (
     MarketContextSnapshot,
@@ -17,6 +18,7 @@ class MarketContextBuilder:
 
         self._vix_analyzer = VixAnalyzer()
         self._pcr_analyzer = PcrAnalyzer()
+        self._oi_bias_analyzer = OIBiasAnalyzer()
 
     MARKET_OPEN = time(9, 15)
     ORB_END = time(9, 30)
@@ -40,7 +42,7 @@ class MarketContextBuilder:
             orb_low=self._calculate_orb_low(collected_data),
             gap_percent=self._calculate_gap_percent(collected_data),
             pcr=self._pcr_analyzer.analyze(collected_data),
-            oi_bias=self._calculate_oi_bias(collected_data),
+            oi_bias=self._oi_bias_analyzer.analyze(collected_data),
             vix=self._vix_analyzer.analyze(collected_data),
             expiry_day=self._calculate_expiry_day(collected_data),
         )
@@ -231,17 +233,3 @@ class MarketContextBuilder:
             (today_open - previous_close)
             / previous_close
         ) * 100
-
-    def _calculate_pcr(
-        self,
-        collected_data: CollectedData,
-    ) -> float:
-
-        return 0.0
-
-    def _calculate_oi_bias(
-        self,
-        collected_data: CollectedData,
-    ) -> float:
-
-        return 0.0
