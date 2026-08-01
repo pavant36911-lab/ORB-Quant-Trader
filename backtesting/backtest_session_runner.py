@@ -80,27 +80,33 @@ class BacktestSessionRunner:
         risk_percent: float,
     ) -> list[TradeResult]:
         """
-        Run one full backtest session over a sequence of candles.
+        Run a backtest over a sequence of candles, spanning any number
+        of trading days.
 
         A fixed VIX snapshot and option chain snapshot are used for
-        every candle in this session - real historical VIX/option-chain
+        every candle in this run - real historical VIX/option-chain
         data is not wired in yet. News, institutional, global market,
         and macro data are defaulted to neutral/empty snapshots.
+
+        At most one trade is taken per trading day. The daily loss
+        counter (used by the Risk Engine) resets whenever the
+        calendar date changes.
 
         Parameters
         ----------
         historical_candles
-            The full day's (or session's) candles to replay.
+            The candles to replay - can span one day or many.
 
         vix_snapshot
-            A single VIX snapshot held constant for the whole session.
+            A single VIX snapshot held constant for the whole run.
 
         option_chain_snapshot
             A single option chain snapshot held constant for the
-            whole session.
+            whole run.
 
         initial_capital
-            Starting capital for the session.
+            Starting capital, carried forward and updated as trades
+            close across the whole run.
 
         risk_percent
             Risk percent per trade, passed to the Risk Engine.
@@ -108,7 +114,7 @@ class BacktestSessionRunner:
         Returns
         -------
         list[TradeResult]
-            Every trade simulated during the session, in order.
+            Every trade simulated during the run, in order.
         """
 
         candles = historical_candles.candles
@@ -119,11 +125,35 @@ class BacktestSessionRunner:
 
         daily_loss = 0.0
 
+        current_day = None
+
+        traded_today = False
+
         candle_index = 0
 
         while candle_index < len(candles):
 
             current_candle = candles[candle_index]
+
+            candle_day = current_candle.timestamp.date()
+
+            # A new trading day has started - reset the daily loss
+            # counter and allow a new entry today.
+            if candle_day != current_day:
+
+                current_day = candle_day
+
+                daily_loss = 0.0
+
+                traded_today = False
+
+            # Only one trade per day - skip straight to the next
+            # candle once today's trade has been taken.
+            if traded_today:
+
+                candle_index += 1
+
+                continue
 
             window_candles = candles[: candle_index + 1]
 
@@ -221,10 +251,31 @@ class BacktestSessionRunner:
 
             # ======================================================
             # Execution
+            #
+            # Bound the candles to the end of today. Without this,
+            # entry/exit search could roll past midnight and resolve
+            # a trade using a later day's unrelated price action.
             # ======================================================
 
+            day_end_index = candle_index
+
+            while (
+                day_end_index + 1 < len(candles)
+                and candles[day_end_index + 1].timestamp.date() == candle_day
+            ):
+
+                day_end_index += 1
+
+            day_bounded_candles = candles[: day_end_index + 1]
+
+            day_bounded_historical_candles = HistoricalCandles(
+                instrument_key=historical_candles.instrument_key,
+                interval=historical_candles.interval,
+                candles=day_bounded_candles,
+            )
+
             execution_input = ExecutionInput(
-                historical_candles=historical_candles,
+                historical_candles=day_bounded_historical_candles,
                 entry_candle_index=candle_index,
                 risk_plan=risk_plan,
             )
@@ -240,6 +291,8 @@ class BacktestSessionRunner:
                 continue
 
             trade_results.append(trade_result)
+
+            traded_today = True
 
             # ======================================================
             # Update Session State

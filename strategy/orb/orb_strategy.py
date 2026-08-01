@@ -184,8 +184,7 @@ class ORBStrategy:
 
             direction=decision_snapshot.direction,
 
-            status=TradePlanStatus.READY,
-
+            status=TradePlanStatus.VALID,
             entry_price=round(entry_price, 2),
 
             stop_loss=round(stop_loss, 2),
