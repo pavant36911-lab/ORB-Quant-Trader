@@ -16,3 +16,5 @@ __pycache__/
 
 # Downloaded market data
 data/instruments/
+
+.env
